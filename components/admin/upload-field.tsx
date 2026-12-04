@@ -10,6 +10,21 @@ import TextField from "./text-field";
 
 const MAX_BYTES = 10 * 1024 * 1024;
 
+// Cloudinary errors can echo keys and signatures. Only show known reasons and the HTTP status.
+function uploadError(status: number, message: unknown) {
+  const reason = typeof message === "string" ? message : "";
+  let detail = "درخواست آپلود رد شد.";
+  if (/invalid signature/i.test(reason)) detail = "امضای آپلود معتبر نیست.";
+  else if (/unknown api[_ ]key|invalid api[_ ]key/i.test(reason)) detail = "کلید API معتبر نیست.";
+  else if (/unknown cloud name|invalid cloud name|cloud name is disabled/i.test(reason)) detail = "نام فضای ابری نامعتبر یا غیرفعال است.";
+  else if (/invalid image|unsupported (image|file)/i.test(reason)) detail = "فایل خراب است یا فرمت آن پشتیبانی نمی‌شود.";
+  else if (status === 413 || /file size too large/i.test(reason)) detail = "حجم فایل بیشتر از حد مجاز سرویس است.";
+  else if (status === 401 || status === 403) detail = "مجوز آپلود تأیید نشد.";
+  else if (status === 420 || status === 429) detail = "تعداد درخواست‌ها زیاد است. کمی بعد دوباره تلاش کن.";
+  else if (status >= 500) detail = "سرویس آپلود خطا داد. کمی بعد دوباره تلاش کن.";
+  return `Cloudinary (${status}) — ${detail}`;
+}
+
 // "auto" lets Cloudinary pick the resource type, which is what PDFs need.
 const kinds = {
   image: {
@@ -52,11 +67,16 @@ export default function UploadField({ id, label, value, onChange, folder, kind =
       return;
     }
 
+    let failure = "دریافت امضای آپلود از سایت ناموفق بود. صفحه را تازه کن و دوباره تلاش کن.";
     setUploading(true);
     try {
       const signed = await createCloudinarySignature(folder);
-      if (!signed.success || !signed.data) {
+      if (!signed.success) {
         notifyResult(signed);
+        return;
+      }
+      if (!signed.data) {
+        toast.error(failure);
         return;
       }
 
@@ -68,17 +88,25 @@ export default function UploadField({ id, label, value, onChange, folder, kind =
       body.append("signature", signature);
       body.append("folder", signedFolder);
 
+      failure = "مرورگر نتوانست از Cloudinary پاسخ بگیرد. اتصال اینترنت یا شبکه‌ی دیگری را امتحان کن.";
       const response = await fetch(`https://api.cloudinary.com/v1_1/${cloudName}/${config.resourceType}/upload`, {
         method: "POST",
         body,
       });
-      if (!response.ok) throw new Error(`Cloudinary responded with ${response.status}`);
-
-      const { secure_url } = (await response.json()) as { secure_url: string };
-      onChange(secure_url);
+      const result = await response.json().catch(() => null);
+      if (!response.ok) {
+        toast.error(uploadError(response.status, result?.error?.message));
+        return;
+      }
+      if (typeof result?.secure_url !== "string" || !result.secure_url.startsWith("https://")) {
+        toast.error("پاسخ Cloudinary آدرس معتبر فایل را نداشت. فرم تغییر نکرد.");
+        return;
+      }
+      failure = "فایل آپلود شد، اما ثبت آدرس در فرم ناموفق بود.";
+      onChange(result.secure_url);
       toast.success("فایل آپلود شد. برای اعمال، فرم را ذخیره کن.");
     } catch {
-      toast.error("آپلود فایل ناموفق بود.");
+      toast.error(failure);
     } finally {
       setUploading(false);
       if (fileInput.current) fileInput.current.value = "";
