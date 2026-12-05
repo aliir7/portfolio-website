@@ -148,9 +148,10 @@
       "captchaFailed": "Security verification failed. Please try again.",
       "rateLimited": "Too many messages were sent. Please try again later."
     },
-    "cloudinary": {
-      "invalidFolder": "The upload folder is invalid.",
-      "configMissing": "Cloudinary configuration is incomplete."
+    "upload": {
+      "invalid": "Invalid upload folder or file type.",
+      "authorized": "Upload authorized.",
+      "configMissing": "Vercel Blob is not configured."
     },
     "settings": {
       "invalidForm": "Please check the settings.",

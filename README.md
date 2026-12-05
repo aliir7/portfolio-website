@@ -38,7 +38,7 @@ Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/bui
 
 ## Full-stack backend
 
-The project uses Next.js Server Actions, Better Auth, PostgreSQL on Neon, Drizzle ORM, Zod, and Cloudinary. The public portfolio UI remains unchanged; the admin area is protected by an authenticated admin session.
+The project uses Next.js Server Actions, Better Auth, PostgreSQL on Neon, Drizzle ORM, Zod, and Vercel Blob. The public portfolio UI remains unchanged; the admin area is protected by an authenticated admin session.
 
 ### Environment
 
@@ -47,10 +47,10 @@ Copy `.env.example` to `.env` and configure:
 - `DATABASE_URL`: Neon PostgreSQL connection string. When Neon is connected through Vercel, use the DATABASE_URL provided by the integration.
 - `BETTER_AUTH_URL`: local or production site URL.
 - `BETTER_AUTH_SECRET`: a long random secret.
-- Cloudinary variables from the Cloudinary dashboard.
+- Connect a public Vercel Blob store with a read-write token. Set `BLOB_STORE_ID` and `BLOB_READ_WRITE_TOKEN` on the server. Keep `NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME` only for legacy images.
 - `RESEND_API_KEY` and `RESEND_FROM_EMAIL`: password-reset e-mails and contact-form notifications (the notification goes to the profile e-mail).
 - `RECAPTCHA_SECRET_KEY` and `NEXT_PUBLIC_RECAPTCHA_SITE_KEY`: reCAPTCHA v3 for login, password reset and the contact form.
-- Variables are validated at server start (`lib/env.ts`): a missing or malformed value stops the app with one readable list. `DATABASE_URL`, `BETTER_AUTH_SECRET` (32+ characters) and the reCAPTCHA keys are required; Resend and Cloudinary are optional integrations. Use `SKIP_ENV_VALIDATION=1` only for builds that run without secrets.
+- Variables are validated at server start (`lib/env.ts`): a missing or malformed value stops the app with one readable list. `DATABASE_URL`, `BETTER_AUTH_SECRET` (32+ characters) and the reCAPTCHA keys are required; Resend and Vercel Blob are optional integrations. Use `SKIP_ENV_VALIDATION=1` only for builds that run without secrets.
 - `CSP_ENFORCE=true` switches the Content-Security-Policy from report-only to enforced (see `docs/ADR.md`, ADR-016).
 - `SEED_ADMIN_PASSWORD`: password for the seeded admin user (`alirezaeii.dev@gmail.com`), used only by `pnpm db:seed`.
 
@@ -73,7 +73,7 @@ pnpm db:seed
 - The Better Auth route handler at `/api/auth/[...all]` is the only remaining auth endpoint required by the authentication library.
 - Contact submissions and admin CRUD operations use Server Actions with server-side Zod validation.
 - Database access is isolated in the server-side Drizzle layer; the database owns all portfolio content. See `docs/ADR.md` for the architectural decisions.
-- Cloudinary is used for media storage; signed upload parameters are generated server-side.
+- Admin uploads go directly to Vercel Blob using short-lived, path-specific tokens. Save the form to publish the new URL.
 
 ## Sending e-mail (Resend)
 
@@ -87,6 +87,6 @@ Password-reset e-mails and contact-form notifications go through Resend (`lib/em
 No SMTP library (Nodemailer) is needed.
 
 ## Deploying to Vercel
-1. Set these variables in the project settings (Production and Preview): `DATABASE_URL`, `BETTER_AUTH_SECRET` (32+ characters), `RECAPTCHA_SECRET_KEY`, `NEXT_PUBLIC_RECAPTCHA_SITE_KEY`, `NEXT_PUBLIC_SITE_URL`, and the Resend/Cloudinary variables you use. `BETTER_AUTH_URL` is optional (it defaults to the deployment host). The build only warns about invalid variables; the server refuses to start with them.
+1. Set these variables in the project settings (Production and Preview): `DATABASE_URL`, `BETTER_AUTH_SECRET` (32+ characters), `RECAPTCHA_SECRET_KEY`, `NEXT_PUBLIC_RECAPTCHA_SITE_KEY`, `NEXT_PUBLIC_SITE_URL`, and the Resend/Blob variables you use. `BETTER_AUTH_URL` is optional (it defaults to the deployment host). The build only warns about invalid variables; the server refuses to start with them.
 2. Apply the schema and the content to the production database once: `pnpm db:migrate` then `pnpm db:seed` (needs `SEED_ADMIN_PASSWORD`). A build against an empty database succeeds with placeholder content; save anything in the admin panel (or redeploy) afterwards.
 3. Check the build log for lines starting with `[env]` or `Build: could not read the database`.

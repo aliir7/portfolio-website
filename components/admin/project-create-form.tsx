@@ -23,6 +23,7 @@ import { useUnsavedChangesGuard } from "./use-unsaved-changes-guard";
 export default function ProjectCreateForm() {
   const router = useRouter();
   const [form, setForm] = useState<ProjectInput>(emptyProject);
+  const [uploading, setUploading] = useState(false);
   const validation = useFormValidation(projectSchema, form);
   useUnsavedChangesGuard(validation.isDirty);
 
@@ -59,10 +60,11 @@ export default function ProjectCreateForm() {
             idPrefix="new-project"
             form={form}
             onChange={setForm}
+            onUploadingChange={setUploading}
             validation={validation}
           />
           <div className="border-border/60 flex justify-end border-t pt-5">
-            <Button onClick={save} disabled={validation.pending}>
+            <Button onClick={save} disabled={validation.pending || uploading}>
               {validation.pending ? <Spinner /> : <RiSaveLine />} ذخیره پروژه
             </Button>
           </div>

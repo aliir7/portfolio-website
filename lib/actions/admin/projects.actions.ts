@@ -4,7 +4,7 @@ import { eq } from "drizzle-orm";
 import { db } from "@/db";
 import { projects } from "@/db/schema";
 import { idSchema, projectSchema } from "@/lib/validations";
-import { scheduleAssetCleanup } from "@/lib/cloudinary";
+import { scheduleAssetCleanup } from "@/lib/blob";
 import { runAdminAction } from "@/lib/utils/admin-action";
 import type { ProjectInput } from "@/types";
 

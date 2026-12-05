@@ -25,6 +25,7 @@ export default function ProjectForm({
     [project],
   );
   const [form, setForm] = useState<ProjectInput>(initial);
+  const [uploading, setUploading] = useState(false);
   const validation = useFormValidation(projectSchema, form);
   const { reset } = validation;
 
@@ -42,13 +43,14 @@ export default function ProjectForm({
       description="عنوان و توضیحات را به هر دو زبان وارد کن. تغییرات در دیتابیس ذخیره می‌شود."
       submitLabel="ذخیره پروژه"
       dirty={JSON.stringify(form) !== JSON.stringify(initial)}
-      pending={validation.pending}
-      onSubmit={() => validation.submit(() => onSave(form))}
+      pending={validation.pending || uploading}
+      onSubmit={() => { if (!uploading) void validation.submit(() => onSave(form)); }}
     >
       <ProjectFields
         idPrefix="project"
         form={form}
         onChange={setForm}
+        onUploadingChange={setUploading}
         validation={validation}
       />
     </FormDialog>

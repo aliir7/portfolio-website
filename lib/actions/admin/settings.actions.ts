@@ -3,7 +3,7 @@
 import { db } from "@/db";
 import { settings } from "@/db/schema";
 import { seoSettingsSchema } from "@/lib/validations";
-import { scheduleAssetCleanup } from "@/lib/cloudinary";
+import { scheduleAssetCleanup } from "@/lib/blob";
 import { runAdminAction } from "@/lib/utils/admin-action";
 import { getSeoSettingsQuery } from "@/query/settings.query";
 

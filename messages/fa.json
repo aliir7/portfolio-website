@@ -148,9 +148,10 @@
       "captchaFailed": "اعتبارسنجی امنیتی ناموفق بود. دوباره تلاش کنید.",
       "rateLimited": "تعداد پیام‌های ارسالی بیش از حد مجاز است. لطفاً بعداً دوباره تلاش کنید."
     },
-    "cloudinary": {
-      "invalidFolder": "مسیر آپلود معتبر نیست.",
-      "configMissing": "پیکربندی Cloudinary کامل نشده است."
+    "upload": {
+      "invalid": "نوع فایل یا مسیر آپلود معتبر نیست.",
+      "authorized": "مجوز آپلود صادر شد.",
+      "configMissing": "اتصال به Vercel Blob تنظیم نشده است."
     },
     "settings": {
       "invalidForm": "اطلاعات تنظیمات معتبر نیست.",

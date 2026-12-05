@@ -3,6 +3,9 @@ import createNextIntlPlugin from "next-intl/plugin";
 
 const isProduction = process.env.NODE_ENV === "production";
 
+const storeId = process.env.BLOB_STORE_ID?.replace(/^store_/, "").toLowerCase();
+const blobHost = `${storeId ?? "unconfigured"}.public.blob.vercel-storage.com`;
+// Existing Cloudinary images stay readable during migration.
 const cloudinaryCloudName = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME ?? "your-cloud-name";
 
 // Content Security Policy. Static on purpose: nonce-based policies force every page to render
@@ -24,7 +27,7 @@ const contentSecurityPolicy = Object.entries({
   "connect-src": [
     "'self'",
     "https://www.google.com", // reCAPTCHA
-    "https://api.cloudinary.com", // direct uploads from the admin panel
+    "https://vercel.com/api/blob/", // direct uploads from the admin panel
   ],
   "frame-src": ["https://www.google.com"], // reCAPTCHA challenge frame
   "object-src": ["'none'"],
@@ -55,10 +58,11 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   images: {
-    // Optimized images (Cloudinary uploads get a new URL when replaced) are kept for 30 days.
+    // Optimized images (Blob uploads get a new URL when replaced) are kept for 30 days.
     minimumCacheTTL: 60 * 60 * 24 * 30,
     formats: ["image/avif", "image/webp"],
     remotePatterns: [
+      { protocol: "https", hostname: blobHost, pathname: "/portfolio/**" },
       {
         protocol: "https",
         hostname: "res.cloudinary.com",

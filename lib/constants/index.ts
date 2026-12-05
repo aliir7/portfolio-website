@@ -21,13 +21,7 @@ export const socialIcons: Record<
   instagram: { label: "Instagram", icon: RiInstagramLine },
 };
 
-/** Cloudinary folders used by the admin image uploaders. */
-export const uploadFolders = {
-  blog: "portfolio/blog",
-  projects: "portfolio/projects",
-  site: "portfolio/site",
-  profile: "portfolio/profile",
-} as const;
+export { uploadFolders } from "@/lib/upload";
 
 /** Projects shown in the home-page slider ("view all" opens the full list). */
 export const WORKS_SLIDER_COUNT = 6;

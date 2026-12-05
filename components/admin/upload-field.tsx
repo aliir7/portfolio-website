@@ -1,150 +1,117 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { put } from "@vercel/blob/client";
 import { RiDeleteBinLine, RiUploadLine } from "@remixicon/react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { createCloudinarySignature } from "@/lib/actions/admin/cloudinary.actions";
+import { authorizeUpload } from "@/lib/actions/admin/upload.actions";
+import { imageTypes, MAX_UPLOAD_BYTES, pdfType, type UploadFolder } from "@/lib/upload";
 import { notifyResult } from "@/lib/utils/notify";
 import TextField from "./text-field";
-
-const MAX_BYTES = 10 * 1024 * 1024;
-
-// Cloudinary errors can echo keys and signatures. Only show known reasons and the HTTP status.
-function uploadError(status: number, message: unknown) {
-  const reason = typeof message === "string" ? message : "";
-  let detail = "درخواست آپلود رد شد.";
-  if (/invalid signature/i.test(reason)) detail = "امضای آپلود معتبر نیست.";
-  else if (/unknown api[_ ]key|invalid api[_ ]key/i.test(reason)) detail = "کلید API معتبر نیست.";
-  else if (/unknown cloud name|invalid cloud name|cloud name is disabled/i.test(reason)) detail = "نام فضای ابری نامعتبر یا غیرفعال است.";
-  else if (/invalid image|unsupported (image|file)/i.test(reason)) detail = "فایل خراب است یا فرمت آن پشتیبانی نمی‌شود.";
-  else if (status === 413 || /file size too large/i.test(reason)) detail = "حجم فایل بیشتر از حد مجاز سرویس است.";
-  else if (status === 401 || status === 403) detail = "مجوز آپلود تأیید نشد.";
-  else if (status === 420 || status === 429) detail = "تعداد درخواست‌ها زیاد است. کمی بعد دوباره تلاش کن.";
-  else if (status >= 500) detail = "سرویس آپلود خطا داد. کمی بعد دوباره تلاش کن.";
-  return `Cloudinary (${status}) — ${detail}`;
-}
-
-// "auto" lets Cloudinary pick the resource type, which is what PDFs need.
-const kinds = {
-  image: {
-    accept: "image/*",
-    resourceType: "image",
-    isValid: (file: File) => file.type.startsWith("image/"),
-    invalidMessage: "فقط فایل تصویر تا ۱۰ مگابایت مجاز است.",
-    placeholder: "https://res.cloudinary.com/...",
-  },
-  pdf: {
-    accept: "application/pdf",
-    resourceType: "auto",
-    isValid: (file: File) => file.type === "application/pdf",
-    invalidMessage: "فقط فایل PDF تا ۱۰ مگابایت مجاز است.",
-    placeholder: "/resume.pdf یا آدرس فایل آپلودشده",
-  },
-} as const;
 
 type Props = {
   id: string;
   label: string;
   value: string;
   onChange: (url: string) => void;
-  /** One of `uploadFolders`. */
-  folder: string;
-  kind?: keyof typeof kinds;
+  folder: UploadFolder;
+  onUploadingChange?: (busy: boolean) => void;
+  kind?: "image" | "pdf";
   error?: string;
   onBlur?: () => void;
 };
 
-/** A URL field with direct signed upload to Cloudinary (the URL can still be pasted by hand). */
-export default function UploadField({ id, label, value, onChange, folder, kind = "image", error, onBlur }: Props) {
-  const config = kinds[kind];
+export default function UploadField({ id, label, value, onChange, folder, kind = "image", error, onBlur, onUploadingChange }: Props) {
   const fileInput = useRef<HTMLInputElement>(null);
-  const [uploading, setUploading] = useState(false);
+  const [progress, setProgress] = useState<number | null>(null);
+  const uploading = progress !== null;
+  const types: readonly string[] = kind === "image" ? imageTypes : [pdfType];
+  const localImage = kind === "image" && /^\/assets\/img\/[\w/-]+\.(webp|png|jpe?g|avif|gif)$/i.test(value);
 
-  const upload = async (file: File) => {
-    if (!config.isValid(file) || file.size > MAX_BYTES) {
-      toast.error(config.invalidMessage);
-      return;
-    }
-
-    let failure = "دریافت امضای آپلود از سایت ناموفق بود. صفحه را تازه کن و دوباره تلاش کن.";
-    setUploading(true);
+  async function upload(selected?: File) {
+    onUploadingChange?.(true);
+    setProgress(0);
+    let failure = "دریافت تصویر فعلی از سایت ناموفق بود.";
     try {
-      const signed = await createCloudinarySignature(folder);
-      if (!signed.success) {
-        notifyResult(signed);
+      let file: Blob;
+      if (selected) file = selected;
+      else if (localImage) {
+        const response = await fetch(value);
+        if (!response.ok) throw new Error();
+        file = await response.blob();
+      } else return;
+
+      if (!types.includes(file.type) || !file.size || file.size > MAX_UPLOAD_BYTES) {
+        toast.error("نوع یا حجم فایل مجاز نیست. حداکثر حجم فایل ۱۰ مگابایت است.");
         return;
       }
-      if (!signed.data) {
-        toast.error(failure);
+      failure = "دریافت مجوز آپلود ناموفق بود. صفحه را تازه کن و دوباره تلاش کن.";
+      const result = await authorizeUpload({ folder, contentType: file.type });
+      if (!result.success) {
+        notifyResult(result);
         return;
       }
-
-      const { cloudName, apiKey, timestamp, signature, folder: signedFolder } = signed.data;
-      const body = new FormData();
-      body.append("file", file);
-      body.append("api_key", apiKey);
-      body.append("timestamp", String(timestamp));
-      body.append("signature", signature);
-      body.append("folder", signedFolder);
-
-      failure = "مرورگر نتوانست از Cloudinary پاسخ بگیرد. اتصال اینترنت یا شبکه‌ی دیگری را امتحان کن.";
-      const response = await fetch(`https://api.cloudinary.com/v1_1/${cloudName}/${config.resourceType}/upload`, {
-        method: "POST",
-        body,
+      if (!result.data) throw new Error();
+      const { pathname, token } = result.data;
+      failure = "ارسال فایل به Vercel Blob ناموفق بود. اتصال را بررسی کن و دوباره تلاش کن.";
+      const blob = await put(pathname, file, {
+        access: "public",
+        token,
+        contentType: file.type,
+        onUploadProgress: ({ percentage }) => setProgress(Math.round(percentage)),
       });
-      const result = await response.json().catch(() => null);
-      if (!response.ok) {
-        toast.error(uploadError(response.status, result?.error?.message));
+      if (!blob.url?.startsWith("https://") || blob.pathname !== pathname) {
+        toast.error("آدرس فایل آپلودشده معتبر نیست. فرم تغییر نکرد.");
         return;
       }
-      if (typeof result?.secure_url !== "string" || !result.secure_url.startsWith("https://")) {
-        toast.error("پاسخ Cloudinary آدرس معتبر فایل را نداشت. فرم تغییر نکرد.");
-        return;
-      }
-      failure = "فایل آپلود شد، اما ثبت آدرس در فرم ناموفق بود.";
-      onChange(result.secure_url);
+      onChange(blob.url);
       toast.success("فایل آپلود شد. برای اعمال، فرم را ذخیره کن.");
     } catch {
       toast.error(failure);
     } finally {
-      setUploading(false);
+      setProgress(null);
+      onUploadingChange?.(false);
       if (fileInput.current) fileInput.current.value = "";
     }
-  };
+  }
 
   return (
-    <div className="grid gap-2">
-      <TextField id={id} label={label} value={value} placeholder={config.placeholder} onChange={onChange} error={error} onBlur={onBlur} />
-      <div className="flex items-center gap-2">
-        <input
-          ref={fileInput}
-          type="file"
-          accept={config.accept}
-          className="hidden"
+    <fieldset disabled={uploading} className="grid min-w-0 gap-2" aria-busy={uploading}>
+      <TextField id={id} label={label} value={value} placeholder="آدرس فایل" onChange={onChange} error={error} onBlur={onBlur} />
+      <div className="flex flex-wrap items-center gap-2">
+        <input ref={fileInput} type="file" accept={types.join(",")} className="hidden"
           onChange={(event) => {
             const file = event.target.files?.[0];
             if (file) void upload(file);
           }}
         />
-        <Button variant="outline" size="sm" disabled={uploading} onClick={() => fileInput.current?.click()}>
-          <RiUploadLine /> {uploading ? "در حال آپلود…" : "آپلود فایل"}
+        <Button type="button" variant="outline" size="sm" onClick={() => fileInput.current?.click()}>
+          <RiUploadLine /> {uploading ? `در حال آپلود… ${progress}٪` : "آپلود فایل"}
         </Button>
+        {localImage && (
+          <Button type="button" variant="outline" size="sm" onClick={() => void upload()}>
+            انتقال تصویر فعلی به Blob
+          </Button>
+        )}
         {value && (
-          <Button variant="ghost" size="sm" onClick={() => onChange("")}>
+          <Button type="button" variant="ghost" size="sm" onClick={() => onChange("")}>
             <RiDeleteBinLine /> حذف
           </Button>
         )}
       </div>
+      <p className="text-muted-foreground text-xs">
+        {kind === "pdf" ? "PDF" : "JPG، PNG، WebP، AVIF، GIF"} · حداکثر ۱۰ مگابایت
+      </p>
       {value && kind === "image" && (
         // eslint-disable-next-line @next/next/no-img-element -- admin preview of an arbitrary URL
-        <img src={value} alt="" className="h-32 w-auto max-w-full rounded-xl object-cover" />
+        <img src={value} alt={label} className="bg-muted/50 h-40 w-full rounded-xl object-contain" />
       )}
       {value && kind === "pdf" && (
         <a href={value} target="_blank" rel="noopener noreferrer" className="text-primary text-sm underline">
           مشاهده فایل
         </a>
       )}
-    </div>
+    </fieldset>
   );
 }

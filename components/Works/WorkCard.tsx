@@ -11,7 +11,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import type { Project } from "@/types";
-import { RiExternalLinkLine, RiGithubLine } from "@remixicon/react";
+import { RiExternalLinkLine } from "@remixicon/react";
 import Image from "next/image";
 import Link from "next/link";
 import { Link as LocaleLink } from "@/i18n/navigation";
@@ -28,15 +28,15 @@ const WorkCard = ({ project }: WorkCardProps) => {
   const dictionary = useDictionary();
   const locale = useLocale();
   return (
-    <Card className="group/card hover:border-secondary-foreground dark:hover:border-primary hover:shadow-4px relative h-full overflow-hidden border pt-0 transition-all duration-300 [--card-spacing:--spacing(3)] hover:-translate-y-1 md:[--card-spacing:--spacing(4)]">
+    <Card className="hover:border-secondary-foreground dark:hover:border-primary hover:shadow-4px relative h-full overflow-hidden border pt-0 transition-all duration-300 [--card-spacing:--spacing(3)] hover:-translate-y-1 md:[--card-spacing:--spacing(4)]">
       {/* IMAGE */}
-      <div className="relative aspect-video overflow-hidden">
+      <div className="bg-muted/50 relative aspect-4/3 shrink-0 overflow-hidden">
         <Image
           src={project.image || "/assets/img/placeholder.svg"}
           alt={project.title}
           fill
           sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-          className="object-cover transition-transform duration-500 group-hover/card:scale-105"
+          className="object-contain p-2"
         />
       </div>
 

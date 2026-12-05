@@ -19,7 +19,7 @@ export const logger = pino({
       "headers.authorization",
       "headers.cookie",
       "DATABASE_URL",
-      "CLOUDINARY_API_SECRET",
+      "BLOB_READ_WRITE_TOKEN",
     ],
     censor: "[REDACTED]",
   },

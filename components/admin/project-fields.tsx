@@ -84,12 +84,12 @@ function TechStackField({ id, value, onChange, error, onBlur }: TechProps) {
   );
 }
 
-type Props = { idPrefix: string; form: ProjectInput; onChange: (form: ProjectInput) => void; validation: FormValidation };
+type Props = { idPrefix: string; form: ProjectInput; onChange: React.Dispatch<React.SetStateAction<ProjectInput>>; onUploadingChange: (busy: boolean) => void; validation: FormValidation };
 
 /** The project form fields, shared by the "new project" page and the edit sheet. */
-export default function ProjectFields({ idPrefix, form, onChange, validation: v }: Props) {
+export default function ProjectFields({ idPrefix, form, onChange, onUploadingChange, validation: v }: Props) {
   const set = <K extends keyof ProjectInput>(key: K, value: ProjectInput[K]) =>
-    onChange({ ...form, [key]: value });
+    onChange((current) => ({ ...current, [key]: value }));
   const id = (name: string) => `${idPrefix}-${name}`;
 
   return (
@@ -102,7 +102,7 @@ export default function ProjectFields({ idPrefix, form, onChange, validation: v 
         <SelectField id={id("category")} label="دسته‌بندی" value={form.category} options={projectCategories.map((value) => ({ value, label: categoryLabels[value] }))} onChange={(value) => set("category", value)} {...v.field("category")} />
         <SelectField id={id("status")} label="وضعیت" value={form.status} options={publishStatuses.map((value) => ({ value, label: statusLabels[value] }))} onChange={(value) => set("status", value)} {...v.field("status")} />
       </div>
-      <UploadField id={id("image")} label="تصویر پروژه" folder={uploadFolders.projects} value={form.image ?? ""} onChange={(value) => set("image", value)} {...v.field("image")} />
+      <UploadField id={id("image")} label="تصویر پروژه" folder={uploadFolders.projects} onUploadingChange={onUploadingChange} value={form.image ?? ""} onChange={(value) => set("image", value)} {...v.field("image")} />
       <TechStackField id={id("tech")} value={form.techStack} onChange={(value) => set("techStack", value)} {...v.field("techStack")} />
       <div className="grid gap-4 sm:grid-cols-2">
         <TextField id={id("repo")} label="لینک GitHub" value={form.repoUrl} placeholder="https://github.com/..." onChange={(value) => set("repoUrl", value)} {...v.field("repoUrl")} />

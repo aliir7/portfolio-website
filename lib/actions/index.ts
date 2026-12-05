@@ -1,6 +1,6 @@
 export * from "./auth.actions";
 export * from "./admin/blog.actions";
-export * from "./admin/cloudinary.actions";
+export * from "./admin/upload.actions";
 export * from "./contact.actions";
 export * from "./admin/settings.actions";
 export * from "./admin/account.actions";

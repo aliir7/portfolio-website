@@ -10,7 +10,6 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import TechBadges from "@/components/Works/tech-badges";
 import WorkCard from "@/components/Works/work-card";
-import { Link } from "@/i18n/navigation";
 import { hasLocale, routing } from "@/i18n/routing";
 import { absoluteUrl, siteUrl } from "@/lib/site";
 import { formatDate } from "@/lib/utils/format-date";
@@ -122,7 +121,7 @@ export default async function ProjectPage({ params }: Props) {
               fill
               priority
               sizes="(max-width: 1024px) 100vw, 800px"
-              className="object-cover"
+              className="object-contain"
             />
           </div>
 

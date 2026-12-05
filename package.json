@@ -16,6 +16,7 @@
     "db:seed": "tsx --env-file=.env db/seed/index.ts"
   },
   "dependencies": {
+    "@vercel/blob": "^2.9.0",
     "@esbuild-kit/core-utils": "^3.3.2",
     "@neondatabase/serverless": "^1.2.0",
     "@radix-ui/react-progress": "^1.2.1",
@@ -25,7 +26,6 @@
     "@tanstack/zod-form-adapter": "^0.42.1",
     "better-auth": "^1.7.22",
     "class-variance-authority": "^0.7.1",
-    "cloudinary": "^2.11.0",
     "clsx": "^2.1.1",
     "cn": "^0.5.2",
     "dotenv": "^18.0.10",

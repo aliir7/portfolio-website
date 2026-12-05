@@ -5,7 +5,7 @@ import { replaceStatements, runBatch, withSortOrder } from "@/db/helpers";
 import { profile, skills } from "@/db/schema";
 import { profileWithSkillsSchema, skillSchema } from "@/lib/validations";
 import { eq } from "drizzle-orm";
-import { scheduleAssetCleanup } from "@/lib/cloudinary";
+import { scheduleAssetCleanup } from "@/lib/blob";
 import { runAdminAction } from "@/lib/utils/admin-action";
 import type { ProfileInput } from "@/types";
 

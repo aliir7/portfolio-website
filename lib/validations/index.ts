@@ -1,6 +1,6 @@
 export * from "./auth.validations";
 export * from "./blog.validations";
-export * from "./cloudinary.validations";
+export * from "./upload.validations";
 export * from "./contact.validations";
 export * from "./content.validations";
 export * from "./localized.validations";

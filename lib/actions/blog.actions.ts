@@ -6,7 +6,7 @@ import { runBatch } from "@/db/helpers";
 import { blogPostTags, blogPosts, blogTags } from "@/db/schema";
 import { blogPostSchema, blogTagSchema, idSchema } from "@/lib/validations";
 import type { BlogPostInput } from "@/lib/validations";
-import { scheduleAssetCleanup } from "@/lib/cloudinary";
+import { scheduleAssetCleanup } from "@/lib/blob";
 import { runAdminAction } from "@/lib/utils/admin-action";
 import { estimateReadingTime } from "@/lib/utils/reading-time";
 
