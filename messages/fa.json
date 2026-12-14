@@ -44,9 +44,11 @@
     "illustrationAlt": "فضانوردی که در فضا گم شده است"
   },
   "common": {
+    "siteMenu": "منوی سایت",
     "more": "بیشتر بدانید",
     "repository": "ریپازیتوری",
     "viewProject": "مشاهده پروژه",
+    "viewDemo": "مشاهده دمو",
     "all": "همه پروژه‌ها",
     "frontend": "فرانت‌اند",
     "fullstack": "فول‌استک",
@@ -198,6 +200,7 @@
       "unique": "مقدار {field} قبلاً ثبت شده است."
     },
     "validation": {
+      "projectLinkRequired": "برای دکمهٔ پروژه یا دمو آدرس وارد کن.",
       "invalidType": "{field}: نوع مقدار نامعتبر است.",
       "tooSmall": "{field}: مقدار باید حداقل {minimum} باشد.",
       "tooBig": "{field}: مقدار باید حداکثر {maximum} باشد.",

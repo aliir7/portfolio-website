@@ -42,7 +42,13 @@ export default async function WorksListing({ locale, page }: { locale: Locale; p
     <main className="container-custom pt-36 pb-20">
       <Breadcrumb
         label={t("breadcrumb")}
-        items={[{ label: nav("home"), href: "/" }, { label: t("title") }]}
+        items={[
+          { label: nav("home"), href: "/" },
+          { label: t("title"), href: "/works" },
+          ...(page > 1
+            ? [{ label: t("pageLabel", { page: new Intl.NumberFormat(locale).format(page) }) }]
+            : []),
+        ]}
       />
 
       <header className="mx-auto mt-8 max-w-2xl text-center">

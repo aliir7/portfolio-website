@@ -1,4 +1,4 @@
-import { projectCategories, publishStatuses } from "@/db/schema/values";
+import { projectCategories, projectLinkTypes, publishStatuses } from "@/db/schema/values";
 import { z } from "zod";
 import {
   localizedText,
@@ -22,8 +22,12 @@ export const projectSchema = z.object({
   techStack: z.array(z.string().trim().min(1).max(60)).max(30),
   image: urlOrPath.nullable().optional(),
   repoUrl: optionalUrl,
-  liveUrl: optionalUrl,
+  liveUrl: z.url({ protocol: /^https?$/ }).trim().or(z.literal("")),
+  linkType: z.enum(projectLinkTypes),
   status: z.enum(publishStatuses),
+}).refine((data) => data.linkType === "none" || Boolean(data.liveUrl), {
+  path: ["liveUrl"],
+  message: "errors.validation.projectLinkRequired",
 });
 
 export type ProjectInput = z.infer<typeof projectSchema>;

@@ -44,9 +44,11 @@
     "illustrationAlt": "An astronaut lost in space"
   },
   "common": {
+    "siteMenu": "Site menu",
     "more": "Learn more",
     "repository": "Repository",
     "viewProject": "View project",
+    "viewDemo": "View demo",
     "all": "All projects",
     "frontend": "Frontend",
     "fullstack": "Full-stack",
@@ -198,6 +200,7 @@
       "unique": "The value for {field} already exists."
     },
     "validation": {
+      "projectLinkRequired": "Enter a URL for the project or demo button.",
       "invalidType": "{field}: invalid value type.",
       "tooSmall": "{field}: value must be at least {minimum}.",
       "tooBig": "{field}: value must be at most {maximum}.",

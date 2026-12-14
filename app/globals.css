@@ -306,7 +306,8 @@
     padding-inline: 1.5rem;
   }
 
-  .container-custom:not(.home-container .nav) {
+  /* Inner pages set their own spacing to clear the fixed header. */
+  .container-custom:not(.home-container .nav, main) {
     padding-block: 3.75rem;
   }
 

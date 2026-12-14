@@ -110,6 +110,14 @@ export default async function ProjectPage({ params }: Props) {
         <p className="text-muted-foreground text-lg leading-8">
           {project.description}
         </p>
+        {project.linkType !== "none" && project.liveUrl && (
+          <Button asChild variant="cta" size="lg">
+            <a href={project.liveUrl} target="_blank" rel="noopener noreferrer">
+              <RiExternalLinkLine aria-hidden="true" />
+              {common(project.linkType === "demo" ? "viewDemo" : "viewProject")}
+            </a>
+          </Button>
+        )}
       </header>
 
       <div className="mt-10 grid gap-10 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
@@ -157,31 +165,12 @@ export default async function ProjectPage({ params }: Props) {
                 <TechBadges items={project.techStack} />
               </div>
 
-              {(project.liveUrl || project.repoUrl) && (
-                <div className="grid gap-3">
-                  {project.liveUrl && (
-                    <Button asChild variant="cta" size="lg">
-                      <a
-                        href={project.liveUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        <RiExternalLinkLine /> {common("viewProject")}
-                      </a>
-                    </Button>
-                  )}
-                  {project.repoUrl && (
-                    <Button asChild variant="outline" size="lg">
-                      <a
-                        href={project.repoUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        <RiGithubLine /> {common("repository")}
-                      </a>
-                    </Button>
-                  )}
-                </div>
+              {project.repoUrl && (
+                <Button asChild variant="outline" size="lg" className="w-full">
+                  <a href={project.repoUrl} target="_blank" rel="noopener noreferrer">
+                    <RiGithubLine aria-hidden="true" /> {common("repository")}
+                  </a>
+                </Button>
               )}
             </CardContent>
           </Card>

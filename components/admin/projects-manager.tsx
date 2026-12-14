@@ -16,6 +16,7 @@ import {
   RiDeleteBinLine,
   RiEditLine,
   RiExternalLinkLine,
+  RiGithubLine,
   RiSearchLine,
 } from "@remixicon/react";
 import Link from "next/link";
@@ -129,21 +130,32 @@ export default function ProjectsManager({
                 </div>
               </div>
               <div className="flex shrink-0 items-center gap-2">
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  asChild
-                  disabled={!project.repoUrl}
-                >
-                  <a
-                    href={project.repoUrl || "#"}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={`مشاهده ${project.title.fa}`}
-                  >
-                    <RiExternalLinkLine />
-                  </a>
-                </Button>
+                {project.status === "published" && (
+                  <Button variant="ghost" size="icon" asChild>
+                    <Link
+                      href={`/fa/works/${project.slug}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`مشاهده صفحهٔ عمومی ${project.title.fa}`}
+                      title="مشاهده صفحهٔ عمومی"
+                    >
+                      <RiExternalLinkLine aria-hidden="true" />
+                    </Link>
+                  </Button>
+                )}
+                {project.repoUrl && (
+                  <Button variant="ghost" size="icon" asChild>
+                    <a
+                      href={project.repoUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`مشاهده مخزن ${project.title.fa} در GitHub`}
+                      title="مشاهده مخزن GitHub"
+                    >
+                      <RiGithubLine aria-hidden="true" />
+                    </a>
+                  </Button>
+                )}
                 <Button
                   variant="outline"
                   size="sm"
