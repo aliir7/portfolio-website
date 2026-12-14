@@ -17,7 +17,7 @@ export default function Breadcrumb({ items, label }: { items: Item[]; label: str
               {item.href && !isLast ? (
                 <Link
                   href={item.href}
-                  className="hover:text-primary focus-visible:text-primary -mx-1 rounded px-1 py-1.5 transition-colors"
+                  className="hover:text-primary focus-visible:text-primary inline-flex min-h-10 items-center rounded px-1 focus-visible:outline-2 focus-visible:outline-offset-2 transition-colors"
                 >
                   {item.label}
                 </Link>

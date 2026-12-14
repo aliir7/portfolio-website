@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { projectCategories, publishStatuses } from "@/db/schema/values";
+import { projectCategories, projectLinkTypes, publishStatuses } from "@/db/schema/values";
 import { uploadFolders } from "@/lib/constants";
 import { emptyLocalized } from "@/lib/localize";
 import type { AdminProject, ProjectCategory, ProjectInput, ProjectStatus } from "@/types";
@@ -23,6 +23,7 @@ export const emptyProject: ProjectInput = {
   techStack: [],
   repoUrl: "",
   liveUrl: "",
+  linkType: "none",
   status: "draft",
 };
 
@@ -36,8 +37,15 @@ export const toProjectInput = (project: AdminProject): ProjectInput => ({
   image: project.image,
   repoUrl: project.repoUrl ?? "",
   liveUrl: project.liveUrl ?? "",
+  linkType: project.liveUrl ? project.linkType : "none",
   status: project.status,
 });
+
+const linkTypeLabels = {
+  none: "بدون دکمه",
+  project: "مشاهده پروژه",
+  demo: "مشاهده دمو",
+} satisfies Record<ProjectInput["linkType"], string>;
 
 const categoryLabels: Record<ProjectCategory, string> = {
   frontend: "Frontend",
@@ -106,7 +114,24 @@ export default function ProjectFields({ idPrefix, form, onChange, onUploadingCha
       <TechStackField id={id("tech")} value={form.techStack} onChange={(value) => set("techStack", value)} {...v.field("techStack")} />
       <div className="grid gap-4 sm:grid-cols-2">
         <TextField id={id("repo")} label="لینک GitHub" value={form.repoUrl} placeholder="https://github.com/..." onChange={(value) => set("repoUrl", value)} {...v.field("repoUrl")} />
-        <TextField id={id("live")} label="لینک پروژه" value={form.liveUrl} placeholder="https://..." onChange={(value) => set("liveUrl", value)} {...v.field("liveUrl")} />
+        <SelectField
+          id={id("link-type")}
+          label="دکمهٔ اصلی پروژه"
+          value={form.linkType}
+          options={projectLinkTypes.map((value) => ({ value, label: linkTypeLabels[value] }))}
+          onChange={(value) => set("linkType", value)}
+          {...v.field("linkType")}
+        />
+        {(form.linkType !== "none" || v.field("liveUrl").error) && (
+          <TextField
+            id={id("live")}
+            label={form.linkType === "demo" ? "آدرس دمو" : "آدرس پروژه"}
+            value={form.liveUrl}
+            placeholder="https://..."
+            onChange={(value) => set("liveUrl", value)}
+            {...v.field("liveUrl")}
+          />
+        )}
       </div>
     </>
   );

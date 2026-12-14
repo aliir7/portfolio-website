@@ -1,6 +1,10 @@
-import { index, pgTable, text } from "drizzle-orm/pg-core";
+import { index, pgEnum, pgTable, text } from "drizzle-orm/pg-core";
 import { localized, primaryId, timestamps } from "./_shared";
 import { projectCategory, publishStatus } from "./enums";
+
+import { projectLinkTypes } from "./values";
+
+export const projectLinkType = pgEnum("project_link_type", projectLinkTypes);
 
 export const projects = pgTable(
   "projects",
@@ -16,6 +20,7 @@ export const projects = pgTable(
     image: text("image"),
     repoUrl: text("repo_url"),
     liveUrl: text("live_url"),
+    linkType: projectLinkType("link_type").notNull().default("project"),
     status: publishStatus("status").notNull().default("draft"),
     ...timestamps(),
   },

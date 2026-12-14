@@ -46,7 +46,7 @@ const NavMenu = () => {
           variant="ghost"
           size="icon"
           className="relative h-10 w-10 hover:bg-transparent"
-          aria-label={isOpen ? dictionary.nav.contact : dictionary.nav.home}
+          aria-label={dictionary.common.siteMenu}
         >
           <span
             className={`absolute inset-0 flex items-center justify-center transition-all duration-700 ${
@@ -82,7 +82,7 @@ const NavMenu = () => {
         onPointerDownOutside={() => setIsOpen(false)}
         onInteractOutside={() => setIsOpen(false)}
       >
-        <SheetTitle className="sr-only">{dictionary.nav.home}</SheetTitle>
+        <SheetTitle className="sr-only">{dictionary.common.siteMenu}</SheetTitle>
         <SheetDescription className="sr-only">
           {Object.values(dictionary.nav).join(", ")}
         </SheetDescription>

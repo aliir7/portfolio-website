@@ -89,7 +89,7 @@ const WorkCard = ({ project, priority = false }: WorkCardProps) => {
             </LocaleLink>
           </Button>
 
-          {project.liveUrl && (
+          {project.linkType !== "none" && project.liveUrl && (
             <Button className="relative z-10" variant="ctaLink" asChild>
               <Link
                 href={project.liveUrl}
@@ -98,7 +98,7 @@ const WorkCard = ({ project, priority = false }: WorkCardProps) => {
                 className="inline-flex items-center gap-1.5 text-sm font-medium"
               >
                 <RiExternalLinkLine className="size-4" />
-                {dictionary.common.viewProject}
+                {dictionary.common[project.linkType === "demo" ? "viewDemo" : "viewProject"]}
               </Link>
             </Button>
           )}
