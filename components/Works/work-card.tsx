@@ -32,16 +32,16 @@ const WorkCard = ({ project, priority = false }: WorkCardProps) => {
   return (
     <Card className="hover:border-secondary-foreground dark:hover:border-primary hover:shadow-4px relative h-full overflow-hidden border pt-0 transition-all duration-300 [--card-spacing:--spacing(3)] hover:-translate-y-1 md:[--card-spacing:--spacing(4)]">
       {/* IMAGE */}
-      <div className="bg-muted/50 relative aspect-4/3 shrink-0 overflow-hidden">
+      <LocaleLink href={`/works/${project.slug}`} className="bg-muted/50 relative block aspect-16/10 shrink-0 overflow-hidden focus-visible:outline-2 focus-visible:-outline-offset-2">
         <Image
           src={project.image || "/assets/img/placeholder.svg"}
           alt={project.title}
           fill
           priority={priority}
           sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-          className="object-contain p-2"
+          className="object-contain"
         />
-      </div>
+      </LocaleLink>
 
       {/* MAIN CONTENT WRAPPER – keep content above shape */}
       <div className="relative z-10 flex flex-1 flex-col">
@@ -85,7 +85,7 @@ const WorkCard = ({ project, priority = false }: WorkCardProps) => {
               href={`/works/${project.slug}`}
               className="text-sm font-medium"
             >
-              {dictionary.common.more}
+              {dictionary.works.details}
             </LocaleLink>
           </Button>
 

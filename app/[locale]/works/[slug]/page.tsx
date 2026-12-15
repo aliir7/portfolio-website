@@ -121,27 +121,18 @@ export default async function ProjectPage({ params }: Props) {
       </header>
 
       <div className="mt-10 grid gap-10 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
-        <div className="min-w-0 space-y-10">
-          <div className="border-border/60 relative aspect-16/10 overflow-hidden rounded-3xl border shadow-lg">
-            <Image
-              src={project.image || "/assets/img/placeholder.svg"}
-              alt={project.title}
-              fill
-              priority
-              sizes="(max-width: 1024px) 100vw, 800px"
-              className="object-contain"
-            />
-          </div>
-
-          {project.content && (
-            <section className="space-y-4">
-              <h2 className="text-2xl font-bold">{works("about")}</h2>
-              <BlogContent content={project.content} />
-            </section>
-          )}
+        <div className="border-border/60 relative aspect-16/10 overflow-hidden rounded-3xl border shadow-lg">
+          <Image
+            src={project.image || "/assets/img/placeholder.svg"}
+            alt={project.title}
+            fill
+            priority
+            sizes="(max-width: 1024px) 100vw, 800px"
+            className="object-contain"
+          />
         </div>
 
-        <aside className="lg:sticky lg:top-28">
+        <aside className="min-w-0 lg:sticky lg:top-28 lg:col-start-2 lg:row-start-1 lg:row-span-2">
           <Card className="glass-panel border">
             <CardHeader>
               <CardTitle>{works("details")}</CardTitle>
@@ -175,6 +166,12 @@ export default async function ProjectPage({ params }: Props) {
             </CardContent>
           </Card>
         </aside>
+
+        {project.content && (
+          <section aria-label={works("about")} className="min-w-0 lg:col-start-1">
+            <BlogContent content={project.content} />
+          </section>
+        )}
       </div>
 
       {related.length > 0 && (
