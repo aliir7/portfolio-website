@@ -1,9 +1,9 @@
 "use server";
 
-import { eq } from "drizzle-orm";
+import { eq, inArray, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { projects } from "@/db/schema";
-import { idSchema, projectSchema } from "@/lib/validations";
+import { featuredProjectsSchema, idSchema, projectSchema } from "@/lib/validations";
 import { scheduleAssetCleanup } from "@/lib/blob";
 import { runAdminAction } from "@/lib/utils/admin-action";
 import type { ProjectInput } from "@/types";
@@ -62,6 +62,25 @@ export async function deleteProjectAction(id: string) {
         .returning({ id: projects.id, image: projects.image });
       if (!deleted.length) throw new Error(t("actions.projects.notFound"));
       scheduleAssetCleanup(deleted.map((project) => project.image));
+    },
+  });
+}
+
+export async function saveFeaturedProjectsAction(input: unknown) {
+  return runAdminAction({
+    name: "projects.featured",
+    schema: featuredProjectsSchema,
+    input,
+    messages: { invalid: "actions.common.invalidForm", success: "actions.common.saved" },
+    run: async (ids, { t }) => {
+      if (ids.length) {
+        const rows = await db.select({ status: projects.status }).from(projects).where(inArray(projects.id, ids));
+        if (rows.length !== ids.length || rows.some((row) => row.status !== "published")) {
+          throw new Error(t("actions.common.invalidForm"));
+        }
+      }
+      const ranking = sql`array_position(array[${sql.join(ids.map((id) => sql`${id}`), sql`, `)}]::text[], ${projects.id})`;
+      await db.update(projects).set({ featuredOrder: ranking, updatedAt: sql`${projects.updatedAt}` });
     },
   });
 }

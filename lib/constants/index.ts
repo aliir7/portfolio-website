@@ -1,3 +1,4 @@
+import { AparatIcon, JobvisionIcon } from "@/components/social-brand-icons";
 import type { ComponentType } from "react";
 import type { SocialPlatform } from "@/types";
 import {
@@ -5,6 +6,7 @@ import {
   RiInstagramLine,
   RiLinkedinBoxLine,
   RiTelegramLine,
+  RiYoutubeLine,
 } from "@remixicon/react";
 
 // UI-only constants. Portfolio content (profile, skills, services, projects,
@@ -16,6 +18,9 @@ export const socialIcons: Record<
   { label: string; icon: ComponentType<{ className?: string }> }
 > = {
   github: { label: "GitHub", icon: RiGithubLine },
+  aparat: { label: "آپارات", icon: AparatIcon },
+  jobvision: { label: "جاب‌ویژن", icon: JobvisionIcon },
+  youtube: { label: "YouTube", icon: RiYoutubeLine },
   linkedin: { label: "LinkedIn", icon: RiLinkedinBoxLine },
   telegram: { label: "Telegram", icon: RiTelegramLine },
   instagram: { label: "Instagram", icon: RiInstagramLine },

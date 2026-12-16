@@ -11,7 +11,7 @@ import { defaultAvatar } from "@/lib/site";
 import { toLocaleDigits, useDictionary, useLocale } from "@/lib/i18n";
 
 const HeroSection = () => {
-  const { hero } = useDictionary();
+  const { hero, nav } = useDictionary();
   const { profile } = useContent();
   const locale = useLocale();
   return (
@@ -52,10 +52,8 @@ initial={false}
             {/* دکمه‌های اقدام (Call to Actions) */}
             <div className="flex items-center">
               <CTAButtons
-                resumeUrl="#resume"
-                skillsUrl="#skills"
+                worksText={nav.works}
                 resumeText={hero.resume}
-                skillsText={hero.skills}
               />
             </div>
           </div>

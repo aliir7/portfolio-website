@@ -59,7 +59,7 @@ export function getProjectsQuery({ publishedOnly = false } = {}) {
 
 // One cross-request cache entry (tag "content") holds every row the public site needs, so a page render
 // costs a single cache read instead of six queries. `cache` below only de-duplicates within a request.
-const getCachedContentRows = cached("public-content", ["content"], async () => {
+const getCachedContentRows = cached("public-content-v2", ["content"], async () => {
   const [profileRow, skillRows, serviceRows, projectRows, resumeRows, socialRows] = await Promise.all([
     getProfileQuery(),
     getSkillsQuery(),
@@ -124,7 +124,7 @@ export const getPublicContent = cache(async (locale: Locale): Promise<PublicCont
     services: localizeAll(serviceRows),
     projects: localizeAll(projectRows),
     resume: localizeAll(resumeRows),
-    socialLinks: localizeAll(socialRows),
+    socialLinks: localizeAll(socialRows.filter((link) => link.visible)),
   };
 });
 

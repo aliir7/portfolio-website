@@ -39,7 +39,7 @@ export default function SocialLinksManager({
       saving={v.pending}
       addLabel="افزودن لینک"
       onAdd={() =>
-        freePlatform && list.add({ platform: freePlatform, href: "" })
+        freePlatform && list.add({ platform: freePlatform, href: "", visible: true })
       }
       addDisabled={!freePlatform}
       isEmpty={!list.rows.length}
@@ -75,6 +75,10 @@ export default function SocialLinksManager({
             onChange={(href) => list.update(row.uid, { href })}
             {...v.field(`${index}.href`)}
           />
+          <label className="flex items-center gap-2 text-sm">
+            <input type="checkbox" checked={row.visible} onChange={(event) => list.update(row.uid, { visible: event.target.checked })} />
+            نمایش در سایت
+          </label>
         </ListItemCard>
       ))}
     </ListEditorPage>
