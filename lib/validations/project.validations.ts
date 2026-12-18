@@ -1,3 +1,4 @@
+import { WORKS_SLIDER_COUNT } from "@/lib/constants";
 import { projectCategories, projectLinkTypes, publishStatuses } from "@/db/schema/values";
 import { z } from "zod";
 import {
@@ -31,3 +32,6 @@ export const projectSchema = z.object({
 });
 
 export type ProjectInput = z.infer<typeof projectSchema>;
+
+export const featuredProjectsSchema = z.array(z.string().min(1)).max(WORKS_SLIDER_COUNT)
+  .refine((ids) => new Set(ids).size === ids.length);

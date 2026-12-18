@@ -18,7 +18,8 @@ export const resumeItemSchema = z.object({
 
 export const socialLinkSchema = z.object({
   platform: z.enum(socialPlatforms),
-  href: z.url().max(500),
+  visible: z.boolean().default(true),
+  href: z.url({ protocol: /^https?$/ }).max(500),
 });
 
 export const servicesSchema = z.array(serviceSchema).max(30);
