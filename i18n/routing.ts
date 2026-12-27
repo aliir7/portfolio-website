@@ -1,8 +1,10 @@
+import { LOCALE_COOKIE } from "./config";
 import { defineRouting } from "next-intl/routing";
 
 export const routing = defineRouting({
   locales: ["fa", "en"],
   defaultLocale: "fa",
+  localeCookie: { name: LOCALE_COOKIE, maxAge: 31536000, sameSite: "lax" },
   localePrefix: "always",
 });
 

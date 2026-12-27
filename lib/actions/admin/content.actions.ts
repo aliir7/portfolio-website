@@ -41,7 +41,7 @@ export async function saveSocialLinksAction(input: unknown) {
     input,
     messages,
     run: async (data) => {
-      await replaceRows(socialLinks, withSortOrder(data));
+      await replaceRows(socialLinks, withSortOrder(data.filter((link) => link.href)));
     },
   });
 }

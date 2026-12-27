@@ -29,7 +29,7 @@ const links = [
   { href: "/admin/blog", label: "بلاگ", icon: RiArticleLine },
   { href: "/admin/services", label: "خدمات", icon: RiToolsLine },
   { href: "/admin/resume", label: "رزومه", icon: RiFileList3Line },
-  { href: "/admin/social-links", label: "شبکه‌های اجتماعی", icon: RiShareLine },
+  { href: "/admin/social-links", label: "لینک‌های شخصی", icon: RiShareLine },
   { href: "/admin/messages", label: "پیام‌ها", icon: RiMailLine },
   { href: "/admin/settings", label: "سئو", icon: RiSearchEyeLine },
   { href: "/admin/account", label: "حساب کاربری", icon: RiLockPasswordLine },

@@ -5,4 +5,4 @@ export const projectLinkTypes = ["none", "project", "demo"] as const;
 export const projectCategories = ["frontend", "fullstack", "dashboard"] as const;
 export const publishStatuses = ["draft", "published"] as const;
 export const resumeCategories = ["education", "experience"] as const;
-export const socialPlatforms = ["github", "linkedin", "telegram", "instagram"] as const;
+export const socialPlatforms = ["github", "linkedin", "telegram", "instagram", "aparat", "youtube", "jobvision"] as const;

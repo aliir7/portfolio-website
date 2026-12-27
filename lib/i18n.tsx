@@ -30,6 +30,7 @@ const sectionKeys = {
     "more",
     "repository",
     "viewProject",
+    "viewDemo",
     "all",
     "frontend",
     "fullstack",
@@ -52,7 +53,7 @@ const sectionKeys = {
   ],
   services: ["title", "subtitle"],
   skills: ["title"],
-  works: ["title", "subtitle", "viewAll"],
+  works: ["title", "subtitle", "viewAll", "details"],
   resume: ["title", "subtitle", "education", "experience", "download"],
   contact: [
     "eyebrow",

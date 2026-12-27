@@ -11,9 +11,9 @@ const Home = () => {
     <>
       <main id="home" className="overflow-hidden">
         <HeroSection />
+        <WorksSection />
         <ServicesSection />
         <SkillsSection />
-        <WorksSection />
         <ResumeSection />
         <ContactSection />
       </main>

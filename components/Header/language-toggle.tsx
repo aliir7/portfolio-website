@@ -1,9 +1,9 @@
 "use client";
 
 import { RiArrowDownSLine, RiCheckLine, RiTranslate2 } from "@remixicon/react";
-import { LOCALE_COOKIE } from "@/i18n/config";
 import { useLocale } from "@/lib/i18n";
-import { Link } from "@/i18n/navigation";
+import { useState } from "react";
+import { Link, usePathname } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -14,6 +14,8 @@ import {
 } from "@/components/ui/dropdown-menu";
 
 export default function LanguageToggle({ label }: { label: string }) {
+  const pathname = usePathname();
+  const [suffix, setSuffix] = useState("");
   const locale = useLocale();
 
   const languages = [
@@ -21,12 +23,8 @@ export default function LanguageToggle({ label }: { label: string }) {
     { value: "en" as const, label: "English" },
   ];
 
-  const setLocaleCookie = (nextLocale: "fa" | "en") => {
-    document.cookie = `${LOCALE_COOKIE}=${nextLocale}; path=/; max-age=31536000; samesite=lax`;
-  };
-
   return (
-    <DropdownMenu dir="rtl">
+    <DropdownMenu dir="rtl" onOpenChange={(open) => { if (open) setSuffix(window.location.search + window.location.hash); }}>
       <DropdownMenuTrigger asChild className="z-50">
         <Button
           variant="ghost"
@@ -45,9 +43,8 @@ export default function LanguageToggle({ label }: { label: string }) {
           <div key={language.value}>
             <DropdownMenuItem asChild className="justify-between">
               <Link
-                href="/"
+                href={pathname + suffix}
                 locale={language.value}
-                onClick={() => setLocaleCookie(language.value)}
               >
                 <span>{language.label}</span>
 

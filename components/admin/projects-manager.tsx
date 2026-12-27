@@ -82,11 +82,14 @@ export default function ProjectsManager({
             پروژه‌های نمایش‌داده‌شده در پورتفولیو را مدیریت کن.
           </p>
         </div>
+        <div className="flex flex-wrap gap-2">
+          <Button variant="outline" asChild><Link href="/admin/projects/featured">منتخب‌های صفحهٔ اصلی</Link></Button>
         <Button asChild>
           <Link href="/admin/projects/new">
             <RiAddLine /> افزودن پروژه
           </Link>
         </Button>
+        </div>
       </section>
       <Card className="glass-panel border-0">
         <CardHeader className="flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">

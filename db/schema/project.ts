@@ -1,4 +1,4 @@
-import { index, pgEnum, pgTable, text } from "drizzle-orm/pg-core";
+import { index, integer, pgEnum, pgTable, text } from "drizzle-orm/pg-core";
 import { localized, primaryId, timestamps } from "./_shared";
 import { projectCategory, publishStatus } from "./enums";
 
@@ -21,6 +21,7 @@ export const projects = pgTable(
     repoUrl: text("repo_url"),
     liveUrl: text("live_url"),
     linkType: projectLinkType("link_type").notNull().default("project"),
+    featuredOrder: integer("featured_order"),
     status: publishStatus("status").notNull().default("draft"),
     ...timestamps(),
   },
