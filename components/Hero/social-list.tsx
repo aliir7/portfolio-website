@@ -7,6 +7,7 @@ import { Button } from "../ui/button";
 
 const SocialList = () => {
   const { socialLinks } = useContent();
+  if (!socialLinks.length) return null;
   return (
     <div className="flex flex-wrap items-center gap-3">
       <div className="flex flex-wrap gap-2">
